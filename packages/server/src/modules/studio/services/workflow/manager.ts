@@ -1,3 +1,4 @@
+import { isAgentReasoningEffort } from '../../contracts/agents/reasoning-effort'
 import { isPluginAgentId, agentDescriptor } from '../agents/registry'
 import { isNativeCodingAgent, isGlobalOnlyCodingAgent } from '../../contracts/agents/native-coding-agents'
 import { bindRunPushTarget, pushRunTransaction, type PushActor } from '../../repositories/run-push-store'
@@ -314,7 +315,6 @@ function stringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter(item => typeof item === 'string' && item.trim()).map(item => item.trim()) : []
 }
 
-const WORKFLOW_REASONING_EFFORTS = new Set(['default', 'none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra', 'disabled', 'enabled', 'off', 'on'])
 const WORKFLOW_API_MODES = new Set(['chat_completions', 'codex_responses', 'anthropic_messages'])
 export function normalizeWorkflowNode(raw: unknown): WorkflowNodeSnapshot | null {
   const record = raw && typeof raw === 'object' ? raw as Record<string, any> : {}
@@ -366,7 +366,7 @@ export function normalizeWorkflowNode(raw: unknown): WorkflowNodeSnapshot | null
   const reasoningEffort = hasLegacyGlobalSelection ? 'default' : typeof data.reasoningEffort === 'string' && data.reasoningEffort.trim()
     ? data.reasoningEffort.trim()
     : 'default'
-  if (!WORKFLOW_REASONING_EFFORTS.has(reasoningEffort)) {
+  if (reasoningEffort !== 'default' && !isAgentReasoningEffort(reasoningEffort, agent, agentMode)) {
     throw new Error(`workflow node ${id} has invalid reasoningEffort`)
   }
   const rawPosition = record.position && typeof record.position === 'object' && !Array.isArray(record.position)
@@ -1525,10 +1525,11 @@ export class WorkflowManager extends EventEmitter<WorkflowManagerEvents> {
         || latestEdgeDecisions.get(edge)?.status === 'taken'
       ))
       let assembledInput: string | ContentBlock[]
+      const overrideInput = path.every(item => item.iteration === 0) && startNodeIds.includes(node.id) ? args.input : undefined
       try {
         assembledInput = await withinWorkflowRunDeadline(() => this.buildNodeUserMessage({
           node, incomingEdges: consumedIncoming, nodeById, outputs,
-          overrideInput: path.every(item => item.iteration === 0) && startNodeIds.includes(node.id) ? args.input : undefined, profile,
+          overrideInput, profile,
         }), runDeadline, runTimeoutMessage)
       } catch (err) {
         nodeStatuses[node.id] = 'failed'
@@ -1555,6 +1556,7 @@ export class WorkflowManager extends EventEmitter<WorkflowManagerEvents> {
           userId: args.user?.id || 0, profile, sessionId, runId: run.id, workspace: workspace || undefined, surface: 'workflow',
         }, remainingTimeoutMs) : await runWorkflowAndWait({
           session_id: sessionId, source: 'workflow', session_source: 'workflow', input: assembledInput,
+          skill_routing_text: this.workflowNodeTaskText(node, overrideInput),
           workflow_id: workflowId, workflow_node_id: node.id,
           profile, workspace: workspace,
           ...(node.data.model ? { model: node.data.model } : {}),
@@ -2029,13 +2031,14 @@ export class WorkflowManager extends EventEmitter<WorkflowManagerEvents> {
             || edgeDecisions.get(edge)?.status === 'taken'
           ))
           let assembledInput: string | ContentBlock[]
+          const overrideInput = startNodeIds.includes(node.id) ? args.input : undefined
           try {
             assembledInput = await withinWorkflowRunDeadline(() => this.buildNodeUserMessage({
               node,
               incomingEdges: consumedIncoming,
               nodeById,
               outputs,
-              overrideInput: startNodeIds.includes(node.id) ? args.input : undefined,
+              overrideInput,
               profile,
             }), runDeadline, runTimeoutMessage)
           } catch (err) {
@@ -2075,6 +2078,7 @@ export class WorkflowManager extends EventEmitter<WorkflowManagerEvents> {
             workflow_id: workflowId,
             workflow_node_id: node.id,
             input: assembledInput,
+            skill_routing_text: this.workflowNodeTaskText(node, overrideInput),
             profile,
             workspace: workspace,
             ...(node.data.model ? { model: node.data.model } : {}),
@@ -2474,6 +2478,11 @@ export class WorkflowManager extends EventEmitter<WorkflowManagerEvents> {
       : this.executeCompletionDrivenDagRun(sharedSchedulerArgs)
   }
 
+  /** Node task text without the injected upstream and selected-skill blocks. */
+  private workflowNodeTaskText(node: WorkflowNodeSnapshot, overrideInput?: string | null): string {
+    return overrideInput ?? node.data.input
+  }
+
   private async buildNodeUserMessage(args: {
     node: WorkflowNodeSnapshot
     incomingEdges: WorkflowEdgeSnapshot[]
@@ -2504,7 +2513,7 @@ export class WorkflowManager extends EventEmitter<WorkflowManagerEvents> {
       }
     }
 
-    const currentTask = args.overrideInput ?? args.node.data.input
+    const currentTask = this.workflowNodeTaskText(args.node, args.overrideInput)
     parts.push(`\n[Current task]\n${currentTask || 'Execute the current workflow node.'}`)
     const text = parts.join('\n').trim()
     if (args.node.data.images.length === 0) return text

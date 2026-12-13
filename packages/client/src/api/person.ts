@@ -57,6 +57,7 @@ export function fetchPersonFlowConversation(flowId: string, beforeId?: number, s
   return personRequest<PersonFlowConversation>(`/flows/${encodeURIComponent(flowId)}/messages${beforeId ? `?before_id=${beforeId}` : ''}`,undefined,'GET',signal)
 }
 export interface PersonSnapshot {
+  projects?: { id: string; name: string }[]
   active_tasks?: PersonTask[]
   active_agent_task_count?: number
   session: SessionSummary | null
@@ -67,8 +68,8 @@ export interface PersonSnapshot {
   contextTokens: number
   tasks: PersonTask[]; schedules: PersonSchedule[]; memories: PersonMemory[]; interactions: PersonQuestion[]; flows?: PersonFlow[]; active_flows?: PersonFlow[]; active_flow_count?: number
 }
-export function personRequest<T>(path = '', body?: unknown, method = 'POST', signal?: AbortSignal) {
-  return request<T>(`/api/studio/person${path}`, body === undefined ? { signal } : { method, body: JSON.stringify(body), signal })
+export function personRequest<T>(path = '', body?: unknown, method = body === undefined ? 'GET' : 'POST', signal?: AbortSignal) {
+  return request<T>(`/api/studio/person${path}`, body === undefined ? { method, signal } : { method, body: JSON.stringify(body), signal })
 }
 export function personTaskCanStop(task?: PersonTask | null) {
   return !!task?.execution_id && ['pending','queued','starting','running','waiting_person','waiting_user','waiting_approval','stopping'].includes(task.execution_state)
