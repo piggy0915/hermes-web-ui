@@ -15,7 +15,9 @@ const state = ref<DesktopRemoteDevicesState | null>(null)
 const network = isStoredSuperAdmin() ? desktopBridge()?.studioNetwork : undefined
 const net = ref<StudioNetworkState>({ phase: 'off', peers: [] })
 const netError = ref('')
-const netBusy = ref(false)
+type NetworkAction = 'state' | 'start' | 'login' | 'stop'
+const netAction = ref<NetworkAction>()
+const netBusy = computed(() => !!netAction.value)
 const opening = ref(new Set<string>())
 const openErrors = ref(new Map<string, string>())
 const rows = computed(() => studioDevices(state.value?.devices ?? [], net.value.peers))
@@ -54,16 +56,19 @@ function scheduleNetworkPoll() {
   if (running.value) poll = setTimeout(() => updateNetwork('state', true), net.value.phase === 'online' ? 10000 : 2000)
 }
 
-async function updateNetwork(action: 'state' | 'start' | 'login' | 'stop' = 'state', silent = false) {
+async function updateNetwork(action: NetworkAction = 'state', silent = false) {
   if (!network) return
   clearTimeout(poll)
   const request = ++revision
-  netBusy.value = !silent
+  netAction.value = silent ? undefined : action
   try {
     const result = await network[action]()
     if (request !== revision) return
     net.value = result
     netError.value = ''
+    if (action === 'state' && !silent) {
+      for (const row of rows.value) if (row.peer) openErrors.value.delete(row.key)
+    }
   } catch (cause) {
     if (request !== revision) return
     netError.value = t(String(cause).includes('NETWORK_PASSWORD') ? 'studioNetwork.password' : 'studioNetwork.failed')
@@ -71,7 +76,7 @@ async function updateNetwork(action: 'state' | 'start' | 'login' | 'stop' = 'sta
     if (action === 'state' && !running.value) net.value = { phase: 'failed', peers: [] }
   } finally {
     if (request === revision) {
-      netBusy.value = false
+      netAction.value = undefined
       scheduleNetworkPoll()
     }
   }
@@ -178,7 +183,7 @@ onUnmounted(() => {
     <div class="remote-toolbar">
       <h3>{{ t('studioNetwork.devices') }}</h3>
       <div class="remote-actions">
-        <NButton :disabled="disabled || netBusy" @click="refresh">{{ t('remoteDevices.refresh') }}</NButton>
+        <NButton :disabled="disabled || netBusy" :loading="loading || netAction === 'state'" @click="refresh">{{ t('remoteDevices.refresh') }}</NButton>
         <NButton type="primary" :disabled="disabled || !state" @click="openAdd">{{ t('studioNetwork.add') }}</NButton>
       </div>
     </div>
@@ -194,17 +199,18 @@ onUnmounted(() => {
         <p v-if="net.phase === 'online'" class="remote-hint"><template v-if="net.network">{{ net.network }} · </template>{{ t('studioNetwork.onlineHint') }}</p>
         <p v-else-if="net.phase === 'timeout'" class="remote-hint">{{ t('studioNetwork.timeoutHint') }}</p>
         <p v-else-if="net.phase !== 'failed'" class="remote-hint">{{ t('studioNetwork.hint') }}</p>
+        <p v-if="net.reconnect || (network.resume && !running)" class="remote-hint">{{ t('studioNetwork.reconnectHint') }}</p>
       </div>
       <div class="remote-actions">
-        <NButton v-if="!running" :disabled="disabled || netBusy" :loading="netBusy" @click="updateNetwork('start')">
+        <NButton v-if="!running" :disabled="disabled || netBusy" :loading="netAction === 'start'" @click="updateNetwork('start')">
           {{ t(net.phase === 'timeout' || net.phase === 'failed' ? 'common.retry' : 'studioNetwork.start') }}
         </NButton>
-        <template v-else>
-          <NButton v-if="net.phase === 'login'" type="primary" :disabled="netBusy" @click="updateNetwork('login')">
-            {{ t('studioNetwork.loginAction') }}
-          </NButton>
-          <NButton :disabled="netBusy" @click="stopNetwork">{{ t('studioNetwork.stop') }}</NButton>
-        </template>
+        <NButton v-if="net.phase === 'login'" type="primary" :disabled="netBusy" @click="updateNetwork('login')">
+          {{ t('studioNetwork.loginAction') }}
+        </NButton>
+        <NButton v-if="running || net.reconnect" :disabled="netBusy" @click="stopNetwork">
+          {{ t(running ? 'studioNetwork.stop' : 'studioNetwork.cancelReconnect') }}
+        </NButton>
       </div>
     </section>
 
@@ -241,7 +247,7 @@ onUnmounted(() => {
             </NButton>
             <NTag v-if="row.saved" size="small" :bordered="false">{{ t('studioNetwork.manual') }}</NTag>
             <NTag v-if="row.peer" size="small" :bordered="false" :type="row.peer.online ? 'success' : 'default'">
-              Tailscale · {{ t(row.peer.online ? 'connections.app.online' : 'connections.app.offline') }}
+              Tailscale · {{ t(row.peer.unreachable ? 'studioNetwork.unreachable' : row.peer.online ? 'connections.app.online' : 'connections.app.offline') }}
             </NTag>
           </div>
           <p class="remote-url" dir="ltr">{{ row.address }}</p>

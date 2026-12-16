@@ -1,5 +1,7 @@
 export const studioNetworkMessages = {
   "zh": {
+    "reconnectHint": "组网成功后，Studio 每次启动都会自动重连，直到你手动断开。",
+    "cancelReconnect": "取消自动重连",
     "title": "Studio",
     "devices": "Studio 设备",
     "add": "手动添加",
@@ -18,6 +20,7 @@ export const studioNetworkMessages = {
     "loginAction": "登录 Tailscale",
     "hint": "两台 Studio 登录同一个 Tailscale 网络后即可互相访问，仍需登录对方的 Studio。",
     "onlineHint": "已加入同一网络的 Studio 会自动出现在下方。",
+    "unreachable": "无法连接",
     "stopHint": "将关闭组网设备的窗口并停止共享本机 Studio，手动添加的设备会保留。",
     "password": "请先修改仍在使用默认密码的 Studio 账号，再开启组网。",
     "timeout": "连接超时",
@@ -26,6 +29,8 @@ export const studioNetworkMessages = {
     "renameHint": "名称仅保存在这台电脑上，不会更改对方的设备名称。"
   },
   "zh-TW": {
+    "reconnectHint": "組網成功後，Studio 每次啟動都會自動重新連線，直到你手動中斷。",
+    "cancelReconnect": "取消自動重新連線",
     "title": "Studio",
     "devices": "Studio 裝置",
     "add": "手動新增",
@@ -44,6 +49,7 @@ export const studioNetworkMessages = {
     "loginAction": "登入 Tailscale",
     "hint": "兩台 Studio 加入相同的 Tailscale 網路後即可互相存取，仍須登入對方的 Studio。",
     "onlineHint": "同一網路中的 Studio 會自動顯示在下方。",
+    "unreachable": "無法連線",
     "stopHint": "將關閉組網裝置視窗並停止分享本機 Studio，手動新增的裝置會保留。",
     "password": "請先變更仍使用預設密碼的 Studio 帳號。",
     "timeout": "連線逾時",
@@ -52,6 +58,8 @@ export const studioNetworkMessages = {
     "renameHint": "名稱僅儲存在這台電腦上，不會變更對方的裝置名稱。"
   },
   "en": {
+    "reconnectHint": "After you connect, Studio reconnects at startup until you disconnect manually.",
+    "cancelReconnect": "Cancel automatic reconnection",
     "title": "Studio",
     "devices": "Studio devices",
     "add": "Add manually",
@@ -70,6 +78,7 @@ export const studioNetworkMessages = {
     "loginAction": "Sign in to Tailscale",
     "hint": "Join the same Tailscale network on both devices. You’ll still sign in to each Studio separately.",
     "onlineHint": "Studios on this network appear below automatically.",
+    "unreachable": "Unreachable",
     "stopHint": "This closes private network windows and stops sharing this Studio. Manually added devices will stay saved.",
     "password": "Change the default password on all Studio accounts before joining.",
     "timeout": "Connection timed out",
@@ -78,6 +87,8 @@ export const studioNetworkMessages = {
     "renameHint": "This name is saved only on this computer."
   },
   "ja": {
+    "reconnectHint": "接続に成功すると、手動で切断するまで Studio の起動時に自動で再接続します。",
+    "cancelReconnect": "自動再接続を解除",
     "title": "Studio",
     "devices": "Studio デバイス",
     "add": "手動で追加",
@@ -96,6 +107,7 @@ export const studioNetworkMessages = {
     "loginAction": "Tailscale にログイン",
     "hint": "両方の端末で同じ Tailscale ネットワークに参加します。各 Studio へのログインも必要です。",
     "onlineHint": "同じネットワークの Studio が下に自動で表示されます。",
+    "unreachable": "接続できません",
     "stopHint": "接続中のウィンドウを閉じ、この Studio の共有を停止します。手動で追加したデバイスは残ります。",
     "password": "参加前に、初期パスワードを使用している Studio アカウントのパスワードを変更してください。",
     "timeout": "接続がタイムアウトしました",
@@ -104,6 +116,8 @@ export const studioNetworkMessages = {
     "renameHint": "この名前はこのコンピューターにのみ保存されます。"
   },
   "ko": {
+    "reconnectHint": "연결에 성공하면 직접 연결을 해제할 때까지 Studio를 시작할 때마다 자동으로 다시 연결됩니다.",
+    "cancelReconnect": "자동 재연결 취소",
     "title": "Studio",
     "devices": "Studio 기기",
     "add": "직접 추가",
@@ -122,6 +136,7 @@ export const studioNetworkMessages = {
     "loginAction": "Tailscale 로그인",
     "hint": "두 기기에서 같은 Tailscale 네트워크에 참여하세요. 각 Studio에도 별도로 로그인해야 합니다.",
     "onlineHint": "같은 네트워크의 Studio가 아래에 자동으로 표시됩니다.",
+    "unreachable": "연결할 수 없음",
     "stopHint": "사설 네트워크 창을 닫고 이 Studio 공유를 중지합니다. 직접 추가한 기기는 유지됩니다.",
     "password": "참여하기 전에 기본 비밀번호를 사용하는 Studio 계정의 비밀번호를 변경하세요.",
     "timeout": "연결 시간 초과",
@@ -130,6 +145,8 @@ export const studioNetworkMessages = {
     "renameHint": "이 이름은 이 컴퓨터에만 저장됩니다."
   },
   "de": {
+    "reconnectHint": "Nach erfolgreicher Verbindung verbindet sich Studio bei jedem Start erneut, bis du die Verbindung manuell trennst.",
+    "cancelReconnect": "Automatische Wiederverbindung deaktivieren",
     "title": "Studio",
     "devices": "Studio-Geräte",
     "add": "Manuell hinzufügen",
@@ -148,6 +165,7 @@ export const studioNetworkMessages = {
     "loginAction": "Bei Tailscale anmelden",
     "hint": "Tritt auf beiden Geräten demselben Tailscale-Netzwerk bei. Melde dich bei jedem Studio separat an.",
     "onlineHint": "Studios in diesem Netzwerk erscheinen automatisch unten.",
+    "unreachable": "Nicht erreichbar",
     "stopHint": "Die Netzwerkfenster werden geschlossen und die Freigabe endet. Manuell hinzugefügte Geräte bleiben gespeichert.",
     "password": "Ändere vor dem Beitritt bei allen Studio-Konten das Standardpasswort.",
     "timeout": "Zeitüberschreitung",
@@ -156,6 +174,8 @@ export const studioNetworkMessages = {
     "renameHint": "Der Name wird nur auf diesem Computer gespeichert."
   },
   "es": {
+    "reconnectHint": "Tras la primera conexión, Studio volverá a conectarse al iniciarse hasta que te desconectes manualmente.",
+    "cancelReconnect": "Cancelar la reconexión automática",
     "title": "Studio",
     "devices": "Dispositivos Studio",
     "add": "Añadir manualmente",
@@ -174,6 +194,7 @@ export const studioNetworkMessages = {
     "loginAction": "Iniciar sesión en Tailscale",
     "hint": "Conecta ambos equipos a la misma red de Tailscale. Inicia sesión en cada Studio por separado.",
     "onlineHint": "Los Studio de esta red aparecen debajo automáticamente.",
+    "unreachable": "Inaccesible",
     "stopHint": "Se cerrarán las ventanas de red y dejarás de compartir este Studio. Se conservarán los dispositivos añadidos manualmente.",
     "password": "Cambia la contraseña predeterminada de todas las cuentas de Studio antes de unirte.",
     "timeout": "Tiempo de espera agotado",
@@ -182,6 +203,8 @@ export const studioNetworkMessages = {
     "renameHint": "El nombre solo se guarda en este equipo."
   },
   "fr": {
+    "reconnectHint": "Une fois la connexion établie, Studio se reconnecte à chaque démarrage jusqu’à ce que vous vous déconnectiez manuellement.",
+    "cancelReconnect": "Annuler la reconnexion automatique",
     "title": "Studio",
     "devices": "Appareils Studio",
     "add": "Ajouter manuellement",
@@ -200,6 +223,7 @@ export const studioNetworkMessages = {
     "loginAction": "Se connecter à Tailscale",
     "hint": "Rejoignez le même réseau Tailscale sur les deux appareils. Connectez-vous ensuite à chaque Studio séparément.",
     "onlineHint": "Les Studio du réseau apparaissent automatiquement ci-dessous.",
+    "unreachable": "Injoignable",
     "stopHint": "Les fenêtres du réseau seront fermées et le partage de ce Studio prendra fin. Les appareils ajoutés manuellement seront conservés.",
     "password": "Modifiez le mot de passe par défaut de tous les comptes Studio avant de rejoindre le réseau.",
     "timeout": "Délai de connexion dépassé",
@@ -208,6 +232,8 @@ export const studioNetworkMessages = {
     "renameHint": "Ce nom est enregistré uniquement sur cet ordinateur."
   },
   "pt": {
+    "reconnectHint": "Após a conexão, o Studio se reconecta ao iniciar até você se desconectar manualmente.",
+    "cancelReconnect": "Cancelar reconexão automática",
     "title": "Studio",
     "devices": "Dispositivos Studio",
     "add": "Adicionar manualmente",
@@ -226,6 +252,7 @@ export const studioNetworkMessages = {
     "loginAction": "Entrar no Tailscale",
     "hint": "Entre na mesma rede Tailscale nos dois dispositivos. Faça login em cada Studio separadamente.",
     "onlineHint": "Os Studios desta rede aparecem abaixo automaticamente.",
+    "unreachable": "Inacessível",
     "stopHint": "As janelas da rede serão fechadas e o compartilhamento deste Studio será encerrado. Os dispositivos manuais ficarão salvos.",
     "password": "Antes de entrar, altere a senha padrão de todas as contas do Studio.",
     "timeout": "Tempo de conexão esgotado",
@@ -234,6 +261,8 @@ export const studioNetworkMessages = {
     "renameHint": "O nome é salvo apenas neste computador."
   },
   "ru": {
+    "reconnectHint": "После успешного подключения Studio будет подключаться при каждом запуске, пока вы не отключитесь вручную.",
+    "cancelReconnect": "Отменить автоподключение",
     "title": "Studio",
     "devices": "Устройства Studio",
     "add": "Добавить вручную",
@@ -252,6 +281,7 @@ export const studioNetworkMessages = {
     "loginAction": "Войти в Tailscale",
     "hint": "Подключите оба устройства к одной сети Tailscale. Войдите в каждую Studio отдельно.",
     "onlineHint": "Устройства Studio в этой сети появятся ниже автоматически.",
+    "unreachable": "Нет связи",
     "stopHint": "Окна частной сети закроются, доступ к этой Studio прекратится. Добавленные вручную устройства сохранятся.",
     "password": "Смените стандартные пароли всех аккаунтов Studio перед подключением.",
     "timeout": "Время ожидания истекло",
@@ -260,6 +290,8 @@ export const studioNetworkMessages = {
     "renameHint": "Имя сохраняется только на этом компьютере."
   },
   "ar": {
+    "reconnectHint": "بعد نجاح الاتصال، يعيد Studio الاتصال تلقائيًا عند كل تشغيل حتى تقطع الاتصال يدويًا.",
+    "cancelReconnect": "إلغاء إعادة الاتصال التلقائي",
     "title": "Studio",
     "devices": "أجهزة Studio",
     "add": "إضافة يدوية",
@@ -278,6 +310,7 @@ export const studioNetworkMessages = {
     "loginAction": "تسجيل الدخول إلى Tailscale",
     "hint": "انضم إلى شبكة Tailscale نفسها على الجهازين. يلزم تسجيل الدخول إلى كل Studio على حدة.",
     "onlineHint": "ستظهر أجهزة Studio على هذه الشبكة تلقائيًا أدناه.",
+    "unreachable": "يتعذر الاتصال",
     "stopHint": "ستُغلق نوافذ الشبكة وتتوقف مشاركة هذا الجهاز. ستُحفظ الأجهزة المضافة يدويًا.",
     "password": "غيّر كلمات المرور الافتراضية لجميع حسابات Studio قبل الانضمام.",
     "timeout": "انتهت مهلة الاتصال",
@@ -286,6 +319,8 @@ export const studioNetworkMessages = {
     "renameHint": "يُحفظ هذا الاسم على هذا الكمبيوتر فقط."
   },
   "tr": {
+    "reconnectHint": "Bağlantı kurulduktan sonra siz bağlantıyı kesene kadar Studio her açılışta otomatik olarak yeniden bağlanır.",
+    "cancelReconnect": "Otomatik yeniden bağlanmayı iptal et",
     "title": "Studio",
     "devices": "Studio cihazları",
     "add": "Elle ekle",
@@ -304,6 +339,7 @@ export const studioNetworkMessages = {
     "loginAction": "Tailscale oturumu aç",
     "hint": "İki cihazda da aynı Tailscale ağına katılın. Her Studio için ayrıca oturum açın.",
     "onlineHint": "Bu ağdaki Studio cihazları aşağıda otomatik olarak görünür.",
+    "unreachable": "Ulaşılamıyor",
     "stopHint": "Özel ağ pencereleri kapanır ve bu Studio’nun paylaşımı durur. Elle eklenen cihazlar kayıtlı kalır.",
     "password": "Katılmadan önce tüm Studio hesaplarının varsayılan parolalarını değiştirin.",
     "timeout": "Bağlantı zaman aşımına uğradı",

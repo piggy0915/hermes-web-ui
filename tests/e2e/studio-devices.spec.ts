@@ -8,11 +8,14 @@ async function setup(page: Page, password = false, role = 'super_admin') {
     let localName: string | undefined
     const aliases: Record<string, string> = {}
     const list = () => ({ localName, activeDeviceId: null, activeServerUrl: null, devices: devices.slice() })
-    let phase = 'off'
+    let phase = sessionStorage.getItem('networkPhase') || 'off'
     const state = () => phase !== 'online' ? { phase, peers: [] } : {
       phase, network: 'Ekko Lab', self: { id: 'local', name: 'mac-mini', ip: '100.86.32.18', online: true },
       peers: [
-        { id: 'laptop', name: aliases.laptop || 'MacBook Pro', ip: '100.86.32.19', online: true },
+        {
+          id: 'laptop', name: aliases.laptop || 'MacBook Pro', ip: '100.86.32.19',
+          online: !sessionStorage.laptopStatus, unreachable: sessionStorage.laptopStatus === 'unreachable',
+        },
         { id: 'linux', name: aliases.linux || 'Linux', ip: '100.86.32.20', online: false },
       ],
     }
@@ -59,6 +62,61 @@ async function setup(page: Page, password = false, role = 'super_admin') {
   await page.goto('/__studio_devices__#/hermes/connections?tab=remote&keep=1')
 }
 
+test('the main app requests a background resume on sign-in and on relaunch without opening the devices panel', async ({ page }) => {
+  const token = 'test.' + Buffer.from(JSON.stringify({ role: 'super_admin', sub: '1' })).toString('base64url') + '.fixture'
+  await page.addInitScript(() => {
+    Object.assign(window, {
+      hermesDesktop: {
+        isDesktop: true, windowKind: 'main',
+        studioNetwork: { resume: async () => { sessionStorage.resumes = Number(sessionStorage.resumes || 0) + 1 } },
+      },
+    })
+  })
+  await page.routeWebSocket('**/socket.io/**', () => {})
+  await page.route(url => url.pathname.startsWith('/api/') || url.pathname === '/health', route => {
+    const data: Record<string, unknown> = {
+      '/health': { status: 'ok' },
+      '/api/auth/status': { hasPasswordLogin: true, hasUsers: true },
+      '/api/auth/login': { token, userId: 1, theme: {} },
+      '/api/auth/me': { user: { id: 1, username: 'Tester', role: 'super_admin' } },
+      '/api/navigation': { items: ['studioPlugins', 'connections'] },
+      '/api/studio/plugins': { revision: 1, plugins: [] },
+      '/api/studio/plugins/events': { generation: 'test', cursor: 0, events: [] },
+      '/api/hermes/profiles': { profiles: [{ name: 'default', active: true }] },
+      '/api/hermes/available-models': {
+        groups: [{ provider: 'fixture', models: ['model'], has_api_key: true }], allProviders: [], default: 'model', default_provider: 'fixture',
+      },
+    }
+    return route.fulfill({ json: data[new URL(route.request().url()).pathname] ?? {} })
+  })
+  const resumes = () => page.evaluate(() => Number(sessionStorage.resumes || 0))
+  await page.goto('/#/home')
+  await expect(page.locator('.login-form')).toBeVisible()
+  expect(await resumes()).toBe(0)
+  await page.locator('.login-form input[type=text]').fill('Tester')
+  await page.locator('.login-form input[type=password]').fill('fixture')
+  await page.locator('.login-form button[type=submit]').click()
+  await expect(page).toHaveURL(/#\/studio\/plugins/)
+  await expect.poll(resumes).toBe(1)
+  await page.reload()
+  await expect.poll(resumes).toBe(2)
+})
+
+test('a failed background connection can be cancelled without starting it again', async ({ page }) => {
+  await setup(page)
+  const network = page.getByTestId('studio-network')
+  await expect(network.getByText('开启组网')).toBeVisible()
+  await page.evaluate(() => {
+    const api = (window as any).hermesDesktop.studioNetwork
+    api.state = () => ({ phase: 'failed', reconnect: true, peers: [] })
+  })
+  await page.getByRole('button', { name: /刷新/ }).click()
+  await expect(network).toContainText('启动都会自动重连')
+  await network.getByRole('button', { name: '取消自动重连' }).click()
+  await expect(network.getByText('开启组网')).toBeVisible()
+  await expect(network.getByText('取消自动重连')).toHaveCount(0)
+})
+
 test('one Studio tab retains saved devices alongside discovered peers and opens either without switching', async ({ page }, testInfo) => {
   await setup(page)
   const panel = page.getByTestId('remote-devices-panel')
@@ -91,6 +149,47 @@ test('one Studio tab retains saved devices alongside discovered peers and opens 
   await manual.getByRole('button', { name: /删除/ }).click()
   await page.locator('.n-dialog').getByRole('button', { name: '删除', exact: true }).click()
   await expect(manual).toHaveCount(0)
+})
+
+test('refresh and page reload update Tailscale availability and the open action', async ({ page }) => {
+  await page.clock.install()
+  await setup(page)
+  await page.getByText('开启组网').click()
+  await page.getByText('登录 Tailscale').click()
+  const laptop = page.getByTestId('peer-laptop')
+  const open = laptop.getByRole('button', { name: '在新窗口打开' })
+  const refresh = page.getByRole('button', { name: /刷新/ })
+  await expect(open).toBeEnabled()
+  await page.evaluate(() => {
+    sessionStorage.laptopStatus = 'unreachable'
+    const api = (window as any).hermesDesktop.studioNetwork
+    const state = api.state
+    api.state = () => new Promise(resolve => {
+      api.state = state
+      api.finishRefresh = () => resolve(state())
+    })
+  })
+  await refresh.click()
+  await expect(refresh).toBeDisabled()
+  await page.evaluate(() => (window as any).hermesDesktop.studioNetwork.finishRefresh())
+  await expect(laptop).toContainText('Tailscale · 无法连接')
+  await expect(open).toBeDisabled()
+  await page.evaluate(() => {
+    sessionStorage.networkPhase = 'online'
+    sessionStorage.laptopStatus = 'offline'
+  })
+  await page.reload()
+  await expect(laptop).toContainText('Tailscale · 离线')
+  await expect(open).toBeDisabled()
+  await page.evaluate(() => sessionStorage.removeItem('laptopStatus'))
+  await refresh.click()
+  await expect(laptop).toContainText('Tailscale · 在线')
+  await expect(open).toBeEnabled()
+  await page.evaluate(() => { sessionStorage.laptopStatus = 'offline' })
+  await page.clock.fastForward(10_000)
+  await expect(laptop).toContainText('Tailscale · 离线')
+  await expect(open).toBeDisabled()
+  await expect(page.getByTestId('remote-device-desk')).toContainText('工作室电脑')
 })
 
 test('default password blocks sharing without disabling manual devices', async ({ page }) => {

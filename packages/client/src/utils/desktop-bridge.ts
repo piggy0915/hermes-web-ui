@@ -197,10 +197,12 @@ export interface StudioNetworkDevice {
   name: string
   ip: string
   online: boolean
+  unreachable?: boolean
 }
 
 export interface StudioNetworkState {
   phase: 'off' | 'starting' | 'login' | 'approval' | 'online' | 'failed' | 'timeout'
+  reconnect?: boolean
   network?: string
   self?: StudioNetworkDevice
   peers: StudioNetworkDevice[]
@@ -208,6 +210,7 @@ export interface StudioNetworkState {
 
 export interface HermesDesktopBridge {
   studioNetwork?: {
+    resume?: () => Promise<void>
     state: () => Promise<StudioNetworkState>
     start: () => Promise<StudioNetworkState>
     login: () => Promise<StudioNetworkState>
