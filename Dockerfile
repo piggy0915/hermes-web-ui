@@ -8,7 +8,7 @@
 ARG BASE_IMAGE=hermes-base:main
 FROM ${BASE_IMAGE} AS runtime
 
-ARG NODE_VERSION=24.22.1
+ARG NODE_VERSION=24.23.0
 
 USER root
 
