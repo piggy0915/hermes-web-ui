@@ -3,7 +3,7 @@
   "info": {
     "title": "Ekko Studio API",
     "description": "Ekko Studio API — chat sessions, scheduled jobs, platform channels, model management, skills, memory, logs, file browser, group chat, and terminal.",
-    "version": "0.8.47"
+    "version": "0.8.48"
   },
   "servers": [
     {
@@ -11385,13 +11385,14 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "allowFallback": {
+                    "type": "boolean"
+                  },
                   "source": {
-                    "type": "object",
-                    "additionalProperties": true
+                    "type": "string"
                   },
                   "version": {
-                    "type": "object",
-                    "additionalProperties": true
+                    "type": "string"
                   }
                 }
               }
@@ -11464,13 +11465,14 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "allowFallback": {
+                    "type": "boolean"
+                  },
                   "source": {
-                    "type": "object",
-                    "additionalProperties": true
+                    "type": "string"
                   },
                   "version": {
-                    "type": "object",
-                    "additionalProperties": true
+                    "type": "string"
                   }
                 }
               }

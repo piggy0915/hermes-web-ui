@@ -33,6 +33,23 @@ const writeApprovalMessages = {
 }
 
 export default {
+  runtimeVersions: {
+    transfer: {
+      fallback: 'Geçici hatalarda diğer resmi kaynağa geç',
+      custom: 'Özel kaynak',
+      retryAt: 'Yeniden deneme zamanı {time}',
+      limited: 'Çok fazla istek. Bekleyin veya kaynağı değiştirin.',
+      network: 'Bağlantı kesildi veya zaman aşımı oldu. Yeniden deneyin veya kaynağı değiştirin.',
+      missing: 'Dosya bulunamadı. Sürümü kontrol edin.',
+      denied: 'Erişim reddedildi. İzinleri kontrol edin.',
+      invalid: 'Geçersiz bildirim veya yanıt. Kaynağı kontrol edin.',
+      checksum: 'Sağlama toplamı eşleşmiyor. Kaynağı denetleyip yeniden deneyin.',
+      disk: 'Disk alanını ve izinleri kontrol edin.',
+      extract: 'Çıkarma veya doğrulama başarısız. Arşivi kontrol edin.',
+      install: 'Kurulum başarısız. Hedef klasörü kontrol edin.',
+      http: 'İndirme başarısız. Tekrar deneyin veya kaynağı değiştirin.',
+    },
+  },
   starInvitation: {
     title: "Ekko Studio’ya yıldız vermek ister misiniz?",
     body: "Studio işinize yaradıysa GitHub’da bir yıldız vererek başkalarının da projeyi keşfetmesine yardımcı olabilirsiniz.",
@@ -175,6 +192,12 @@ export default {
     computerUseTimeoutMs: 'Masaüstü işlemi zaman aşımı (ms)',
   },
   changelog: {
+    new_0_8_48_1: "Hermes Runtime ve Web UI indirmeleri kesinti sonrası devam etmeyi, hız sınırlamasında yeniden denemeyi ve resmi kaynaklar arasında geçişi destekler; kaynak ve durum gösterilir. Özel kaynaklar otomatik değiştirilmez. (#4105)",
+    new_0_8_48_2: "İstemci çevrimdışıyken Hermes arka plan sonucunun iletilememesi nedeniyle üst oturumun takılması düzeltildi. Başlatma başarısız olursa bağlam korunur ve yeniden denenir. (#4093)",
+    new_0_8_48_3: "APIKey varsayılan sunucusu ai.api.tm olarak değiştirildi. Eski ayarlar başlangıçta yedeklenip taşınır; anahtarlar ve diğer sağlayıcılar korunur. (#4094)",
+    new_0_8_48_4: "Agent durumu eksik CLI ile eksik Node veya npm durumunu ayırt eder. (#4100)",
+    new_0_8_48_5: "Studio desteklenen sistemlerde veri dizini izinlerini kısıtlar. İşlem başarısız olursa uyarı kaydedilir ve başlatma sürer. (#4086)",
+    new_0_8_48_6: "axios ve ws dahil bağımlılıklar güvenlik düzeltmeleriyle güncellendi. (#4103)",
     new_0_8_47_1: "Sohbetlerde, eklerde, iş akışlarında veya dosya panelinde önizlenen bir görseli sağ tıklayarak indirebilirsiniz. Kaydettikten sonra önizleme açık kalır. (#4062)",
     new_0_8_47_2: "Masaüstünde Hermes çalışırken Python artık imzalı uygulama kaynaklarına bayt kodu önbelleği yazmaz. (#4070)",
     new_0_8_47_3: "Kenar çubuğundan profil değiştirdiğinizde yeni sohbetler ve oturum listesi seçilen profili kullanır. Eski bağlantılar ve kayıtlı formlar önceki model veya elle girilmiş kimlik bilgilerini taşımaz. (#4073)",
