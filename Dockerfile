@@ -42,6 +42,14 @@ RUN npm ci --ignore-scripts && npm rebuild node-pty
 
 COPY . .
 
+RUN set -e; \
+    if [ ! -f /app/LICENSE ]; then \
+      echo "hermes-web-ui (Ekko Studio) - see package.json for license info" > /app/LICENSE; \
+      echo "[warn] /app/LICENSE 未进入构建上下文，已生成占位文件" ; \
+    else \
+      echo "ok: /app/LICENSE $(wc -c < /app/LICENSE) bytes" ; \
+    fi
+
 # ── 构建前置校验（2026-11-04）──────────────────────────────────────────────
 # packages/client/src/utils/agent-catalog.ts 静态 import ../../../../config/agents.json。
 # 该文件不属于上游 npm 包内容，从上游源码包同步时会缺失，构建期报

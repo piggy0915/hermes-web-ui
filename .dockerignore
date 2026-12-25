@@ -23,6 +23,7 @@
 !packages/skills/**
 !packages/plugin-sdk/**
 !packages/mcu/esp32-c3/release/*/firmware.bin
+!LICENSE
 **/.git
 **/.env*
 **/node_modules
