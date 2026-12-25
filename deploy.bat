@@ -67,6 +67,12 @@ if exist "%PROJECT_ROOT%\AGENTS.md" (
     echo   OK AGENTS.md
 )
 
+echo [8/8] Copying root files...
+if exist "%PROJECT_ROOT%\LICENSE" (
+    copy "%PROJECT_ROOT%\LICENSE" "%TARGET_DIR%\LICENSE" /Y >nul
+    echo   OK LICENSE
+)
+
 if exist "%PROJECT_ROOT%\ARCHITECTURE.md" (
     copy "%PROJECT_ROOT%\ARCHITECTURE.md" "%TARGET_DIR%\ARCHITECTURE.md" /Y >nul
     echo   OK ARCHITECTURE.md
