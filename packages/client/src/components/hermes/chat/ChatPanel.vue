@@ -81,6 +81,7 @@ import PageSidebarNav from "@/components/layout/PageSidebarNav.vue";
 import { getStoredUserId, isStoredSuperAdmin } from "@/api/client";
 import { loadNewChatFormPreferences, saveNewChatFormPreferences } from "@/utils/new-chat-form-preferences";
 import { useDefaultWorkspace } from "@/composables/useDefaultWorkspace";
+import { useNewChatRequest } from "@/composables/useNewChatRequest";
 import { useChatSurfaceReveal } from "@/composables/useChatSurfaceReveal";
 import ModelCascader from "@/components/hermes/models/ModelCascader.vue";
 import { configuredProviderApiMode, canScopedCodingAgentUseProvider, usesServerManagedProviderAuth, hasConfiguredProviderApiKey } from "@/utils/codingAgentProviders";
@@ -371,7 +372,7 @@ function handleChatDrop(event: DragEvent) {
   const { files, folders } = readDroppedFiles(event.dataTransfer);
   const target = event.target instanceof Element ? event.target : null;
   resetChatDropState();
-  if (target?.closest(".chat-input-area")) return;
+  if (target?.closest(".chat-input-area .input-wrapper")) return;
   if (folders.length) message.warning(t("chat.foldersNotAttachable", { names: folders.join(", ") }));
   if (!files.length) return;
   chatInputRef.value?.addFiles?.(files);
@@ -2676,6 +2677,14 @@ function handleSessionModelSelect(selection: { model: string; provider: string }
 // explicit session links may still be resolving outside the sidebar list.
 watch([isEmptySingleChat, () => route.fullPath], ([empty]) => {
   if (empty && !showNewChatPage.value) void openNewChatPage({ preserveSidebar: true });
+}, { immediate: true, flush: "post" });
+
+const { newChatRequested, clearNewChatRequest } = useNewChatRequest();
+watch(newChatRequested, (requested) => {
+  if (!requested) return;
+  clearNewChatRequest();
+  // Keep a message that is already being written on the New Chat page.
+  if (!showNewChatPage.value) void openNewChatPage();
 }, { immediate: true, flush: "post" });
 </script>
 
