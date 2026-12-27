@@ -1,5 +1,6 @@
 # Only the inputs used by npm ci, the production build and the runtime entrypoints.
 **
+!LICENSE
 !package*.json
 !tsconfig*.json
 !vite.config.ts
@@ -23,7 +24,6 @@
 !packages/skills/**
 !packages/plugin-sdk/**
 !packages/mcu/esp32-c3/release/*/firmware.bin
-!LICENSE
 **/.git
 **/.env*
 **/node_modules
