@@ -12,7 +12,7 @@ import PersonFlowGraph from './PersonFlowGraph.vue'
 import PersonTaskIdentity from './PersonTaskIdentity.vue'
 import type { PersonAgentPreset } from '@/api/person'
 
-const props = defineProps<{ sessionId: string; count: number; agentCount?: number; tasks: PersonTask[]; flows: PersonFlow[]; flowCount?: number; avatar?: ChatAgentAvatar; name?: string; agents?: PersonAgentPreset[] }>()
+const props = defineProps<{ compactHeader?: boolean; sessionId: string; count: number; agentCount?: number; tasks: PersonTask[]; flows: PersonFlow[]; flowCount?: number; avatar?: ChatAgentAvatar; name?: string; agents?: PersonAgentPreset[] }>()
 const emit = defineEmits<{ openTask: [task: PersonTask]; openFlow: [flow: PersonFlow]; refresh: [] }>()
 const { t, locale } = useI18n()
 const pageLoading = usePageLoadingState()
@@ -34,7 +34,7 @@ const width = ref(440), bodyHeight = ref(0), bodyMax = ref(460), truncatedName =
 const detailsId = useId()
 let observer: ResizeObserver | undefined
 let frame = 0
-const height = computed(() => expanded.value ? 60 + Math.min(bodyHeight.value, bodyMax.value) : 60)
+const height = computed(() => (props.compactHeader ? 28 : 60) + (expanded.value ? Math.min(bodyHeight.value, bodyMax.value) : 0))
 function measure() {
   if (!activity.value) return
   width.value = activity.value.clientWidth
@@ -92,14 +92,14 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="activity" class="person-task-activity">
+  <div ref="activity" class="person-task-activity" :class="{ 'compact-activity': compactHeader }">
     <span class="activity-announcement" role="status" aria-live="polite" aria-atomic="true">{{ visible ? label : '' }}</span>
     <Transition name="person-task-island" appear>
       <section v-if="visible" class="person-task-island" :class="{ 'person-task-island--expanded': expanded }" data-theme-surface="card" :style="{ height: `${height}px`, '--activity-open-width': `${width}px` }">
         <button ref="toggle" type="button" class="person-task-island__toggle" :aria-label="label" :aria-expanded="expanded" :aria-controls="detailsId" @click="open">
-          <span class="person-task-island__avatar-slot" aria-hidden="true"><img class="person-task-island__avatar" :src="reducedMotion ? avatar.src : animation" alt="" width="52" height="52" /></span>
+          <span v-if="!compactHeader" class="person-task-island__avatar-slot" aria-hidden="true"><img class="person-task-island__avatar" :src="reducedMotion ? avatar.src : animation" alt="" width="52" height="52" /></span>
           <span class="person-task-island__label" aria-hidden="true">
-            <strong ref="nameElement" :title="name">{{ name }}</strong>
+            <strong v-if="!compactHeader" ref="nameElement" :title="name">{{ name }}</strong>
             <span class="person-task-island__counters">
               <span v-if="agentCount > 0" class="activity-counter" :title="`${t('person.agentRuntime')} · ${formatted(agentCount)}`"><PersonPanelIcon name="agents" :size="13" /><span>{{ compact(agentCount) }}</span></span>
               <span v-if="count > 0" class="activity-counter" :title="`${t('person.backgroundTasks')} · ${formatted(count)}`"><SessionTaskIcon :size="13" /><span>{{ compact(count) }}</span></span>
@@ -144,7 +144,9 @@ onBeforeUnmount(() => {
 
 <style scoped lang="scss">
 @use '@/styles/variables' as *;
-.person-task-activity { position: absolute; z-index: 5; top: 12px; left: 50%; width: min(440px, calc(100% - 32px)); transform: translateX(-50%); pointer-events: none; }
+.person-task-activity { position: absolute; z-index: 5; top: 12px; left: calc((100% - var(--person-task-overlay-width, 0px)) / 2); width: min(440px, max(216px, calc(100% - var(--person-task-overlay-width, 0px) - 24px))); max-width: calc(100% - 24px); transform: translateX(-50%); pointer-events: none; transition: left 250ms cubic-bezier(0.4, 0, 0.2, 1); }
+.person-task-activity:has(.person-task-island--expanded) { z-index: 86; }
+.person-task-activity:dir(rtl) { left: calc((100% + var(--person-task-overlay-width, 0px)) / 2); }
 .activity-announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .person-task-island { width: min(280px, 100%); margin-inline: auto; padding: 0; border: 0; border-radius: 30px; background: $bg-card; color: $text-primary; overflow: hidden; pointer-events: auto; box-shadow: 0 6px 22px rgba(var(--text-primary-rgb), .05); transition: width 440ms cubic-bezier(.22, 1, .36, 1), height 440ms cubic-bezier(.22, 1, .36, 1), border-radius 440ms cubic-bezier(.22, 1, .36, 1), box-shadow 440ms ease; }
 .person-task-island--expanded { width: 100%; border-radius: 24px; box-shadow: 0 14px 40px rgba(var(--text-primary-rgb), .07); }
@@ -182,9 +184,20 @@ onBeforeUnmount(() => {
 .person-task-island-leave-active { transition: opacity 180ms ease-in, transform 240ms ease-in; }
 .person-task-island-leave-to { opacity: 0; transform: translateY(-5px); }
 @keyframes activity-arrive { from { clip-path: inset(0 calc(50% - 24px) round 30px); transform: translateY(-5px); opacity: 0; } to { clip-path: inset(0 0 round 30px); transform: translateY(0); opacity: 1; } }
+.person-task-activity.compact-activity {
+  inset: -36px 40px auto auto; transform: none; max-width: calc(100% - 52px);
+  &:dir(rtl) { inset: -36px auto auto 40px; }
+  .person-task-island { margin-inline: auto 0; border-radius: 12px; }
+  .person-task-island:not(.person-task-island--expanded) {
+    width: max-content; box-shadow: none;
+    .activity-details { display: none; }
+  }
+  .person-task-island__toggle { height: 28px; grid-template-columns: auto 14px; padding: 0 8px; }
+  .person-task-island__counters { gap: 8px; }
+}
 @media (max-width: 640px) { .person-task-island:not(.person-task-island--expanded) { width: min(216px, 100%); } }
 @media (prefers-reduced-motion: reduce) {
-  .person-task-island, .person-task-island__chevron, .activity-details, .person-task-island--expanded .activity-details, .row-chevron { transition: none; }
+  .person-task-activity, .person-task-island, .person-task-island__chevron, .activity-details, .person-task-island--expanded .activity-details, .row-chevron { transition: none; }
   .person-task-island-enter-active { animation: none; }
 }
 </style>

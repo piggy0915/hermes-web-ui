@@ -6,7 +6,7 @@ import { personError, personRevision, personText } from '../contracts/person'
 import { personSnapshot, configurePerson, addPersonProject, updatePersonProject, deletePersonProject } from '../services/person/service'
 import { personUser, personCapabilities, personModelCatalog } from '../services/person/catalog'
 import { personTaskChat } from '../services/person/task-chat'
-import { submitPersonTaskInput } from '../services/person/task-input'
+import { createManualTask, submitPersonTaskInput } from '../services/person/task-input'
 import { insertPersonTaskMessage, removePersonTaskMessage } from '../services/person/task-queue'
 import { applyPersonTask } from '../services/person/tasks'
 import { applyPersonSchedule } from '../services/person/schedules'
@@ -14,7 +14,7 @@ import { replyPersonQuestion } from '../services/person/runner'
 import { listPersonTasks, taskPersonExecutions, personEvents } from '../services/person/service'
 import { personExecutionModelCatalog } from '../services/person/agents'
 import { clearPerson } from '../services/person/history'
-import { personConversations, createPersonConversation, deletePersonConversation, movePersonConversation } from '../services/person/conversations'
+import { personConversations, createPersonConversation, deletePersonConversation, movePersonConversation, renamePersonConversation } from '../services/person/conversations'
 import { requirePersonSession } from '../services/person/service'
 import { controlPersonFlow, createPersonFlow } from '../services/person/stage-flows'
 import { getPersonFlow, listPersonFlows } from '../services/person/service'
@@ -34,9 +34,14 @@ async function handle(ctx: Context, work: (id: number, body: Record<string, unkn
   }
 }
 export const conversationMove = (ctx: Context) => handle(ctx, (id, body) => movePersonConversation(id, ctx.params.id, body))
+export const conversationRename = (ctx: Context) => handle(ctx, (id, body) => renamePersonConversation(id, ctx.params.id, body.title))
 export const projectCreate = (ctx: Context) => handle(ctx, (id, body) => addPersonProject(id, body.name))
 export const projectRename = (ctx: Context) => handle(ctx, (id, body) => updatePersonProject(id, ctx.params.id, body.name))
-export const projectDelete = (ctx: Context) => handle(ctx, id => deletePersonProject(id, ctx.params.id))
+export const projectDelete = (ctx: Context) => handle(ctx, (id, body) => {
+  // Older clients promised to keep the Bots in Unassigned.
+  if (body.delete_bots !== true) throw personError('Update Studio and confirm deletion of all project Bots, tasks and memories', 409)
+  return deletePersonProject(id, ctx.params.id)
+})
 export const snapshot = (ctx: Context) => handle(ctx, id => {
   if (ctx.query.include_flows !== undefined && !['true', 'false'].includes(String(ctx.query.include_flows))) throw personError('include_flows must be true or false')
   return personSnapshot(id, String(ctx.query.session_id || ''), { includeFlows: ctx.query.include_flows !== 'false' })
@@ -47,7 +52,10 @@ export const capabilities = (ctx: Context) => handle(ctx, async id => { await en
 export const modelCatalog = (ctx: Context) => handle(ctx, id => personModelCatalog(id))
 export const executionModelCatalog = (ctx: Context) => handle(ctx, id => personExecutionModelCatalog(id))
 export const tasks = (ctx: Context) => handle(ctx, (id, body) => ({ tasks: listPersonTasks(id, String(body.search || '').slice(0,200), Math.max(0, Number(body.offset) || 0), { sessionId: body.session_id ? requirePersonSession(id, String(body.session_id)).id : undefined, status: ['open','completed','closed'].includes(String(body.status)) ? String(body.status) : '', order: String(body.order || ''), limit: Number(body.limit) }) }))
-export const taskApply = (ctx: Context) => handle(ctx, (id, body) => applyPersonTask(id, body))
+export const taskApply = (ctx: Context) => handle(ctx, (id, body) => {
+  if (body.action === 'create_manual') return createManualTask(id, body)
+  return applyPersonTask(id, body)
+})
 export const flows = (ctx: Context) => handle(ctx,(id,body)=>({ flows:body.flow_id ? [getPersonFlow(id,personText(body.flow_id,'flow_id',100))] : listPersonFlows(id,String(body.session_id || ''),Math.max(0,Number(body.offset)||0)) }))
 export const flowApply = (ctx: Context) => handle(ctx,(id,body)=>body.action === 'create' ? createPersonFlow(id,body) : controlPersonFlow(id,body))
 export const flowConversation = (ctx: Context) => handle(ctx,id => personFlowConversation(id,ctx.params.id,ctx.query))

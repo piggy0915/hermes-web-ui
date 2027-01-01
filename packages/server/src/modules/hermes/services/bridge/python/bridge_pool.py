@@ -42,6 +42,7 @@ from bridge_runtime import (
     _resolve_model,
     _resolve_runtime,
     _suppress_bridge_platform_hint,
+    _sync_shell_hooks,
     _title_user_message,
     _tool_names_from_definitions,
 )
@@ -310,12 +311,25 @@ class AgentPool:
             "usage": usage,
             "model": kwargs.get("response_model") or kwargs.get("model"),
             "provider": kwargs.get("provider"),
+            "provider_identity": self._custom_provider_identity(session_id, kwargs.get("provider")),
             "base_url": kwargs.get("base_url"),
             "api_mode": kwargs.get("api_mode"),
             "api_duration": kwargs.get("api_duration"),
             "started_at": kwargs.get("started_at"),
             "ended_at": kwargs.get("ended_at"),
         })
+
+    def _custom_provider_identity(self, session_id: str, provider: Any) -> str | None:
+        """Name the custom provider behind a request Hermes reports as plain "custom"."""
+        session = self._sessions.get(session_id)
+        if provider != "custom" or session is None:
+            return None
+        identity = str(getattr(session.agent, "requested_provider", "") or "").strip()
+        # The bridge builds agents from a resolved runtime, so only the session
+        # knows the selected name. It does not describe an active fallback.
+        if not identity.startswith("custom:") and getattr(session.agent, "_fallback_activated", None) is False:
+            identity = str(session.config.get("provider") or "").strip()
+        return identity if identity.startswith("custom:") else None
 
     @staticmethod
     def _boundary_interrupt_setter() -> Callable[[bool, int | None], None]:
@@ -2112,6 +2126,7 @@ class AgentPool:
     def _run_chat_inner(self, session: AgentSession, record: RunRecord, message: Any, storage_message: Any | None = None, instructions: str | None = None, conversation_history: list[dict[str, Any]] | None = None, profile: str | None = None, force_compress: bool = False, workspace: str | None = None, source: str | None = None, reasoning_effort: str | None = None) -> None:
         with _profile_env(profile):
             _refresh_approval_allowlist()
+            _sync_shell_hooks()
             _install_execute_code_approval_memory_patch()
             def stream_callback(delta: str) -> None:
                 with self._lock:
